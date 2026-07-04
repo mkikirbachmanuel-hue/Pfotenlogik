@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#f3ecdd" />
+<meta name="description" content="PfotenLogik – 200 Katzenrevier-Logikrätsel, rein durch Deduktion lösbar." />
+<title>PfotenLogik – Katzenrevier-Logikrätsel</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<style>/* verhindert FOUC: Hintergrund sofort setzen */ html{background:#f3ecdd;}</style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="screen active">
+    <div class="brandmark">
+      <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="var(--terracotta)">
+          <ellipse cx="50" cy="62" rx="26" ry="22"/>
+          <ellipse cx="20" cy="38" rx="13" ry="16" transform="rotate(-18 20 38)"/>
+          <ellipse cx="44" cy="22" rx="12.5" ry="16"/>
+          <ellipse cx="68" cy="22" rx="12.5" ry="16"/>
+          <ellipse cx="80" cy="40" rx="12.5" ry="15.5" transform="rotate(18 80 40)"/>
+        </g>
+      </svg>
+      <h1>PfotenLogik</h1>
+      <p class="tag">200 Katzenrevier-Rätsel. Jedes Revier, jede Zeile, jede Spalte – genau eine Katze. Immer rein durch Logik lösbar.</p>
+    </div>
+    <div class="start-actions">
+      <button class="btn btn-primary btn-block" id="btn-continue">Weiterspielen</button>
+      <button class="btn btn-secondary btn-block" id="btn-levels">Level-Auswahl</button>
+      <button class="btn btn-ghost btn-block" id="btn-tutorial">Anleitung</button>
+      <button class="btn btn-ghost btn-block" id="btn-stats">Statistik</button>
+    </div>
+    <div class="start-stats-strip">
+      <span>Gelöst: <b id="start-solved-count">0</b>/200</span>
+      <span>Bestes Revier: <b id="start-best-tier">–</b></span>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL-AUSWAHL ============ -->
+  <section id="screen-levels" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-nav="screen-start" aria-label="Zurück">←</button>
+      <div class="title">Level-Auswahl</div>
+    </div>
+    <div id="tier-list"></div>
+  </section>
+
+  <!-- ============ SPIEL ============ -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-nav="screen-levels" aria-label="Zurück">←</button>
+      <div class="title" id="game-title">Level 1<span class="tier-label" id="game-tier-label">Einsteiger · 4×4</span></div>
+      <button class="icon-btn" id="btn-restart-level" aria-label="Neu starten" title="Neu starten">↺</button>
+    </div>
+    <div class="game-meta">
+      <span>⏱ <b id="game-timer">00:00</b></span>
+      <span>Züge: <b id="game-moves">0</b></span>
+      <span>Fehler: <b id="game-mistakes">0</b></span>
+    </div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="game-controls">
+      <button class="ctrl-btn" id="btn-undo"><span class="glyph">↶</span>Rückgängig</button>
+      <button class="ctrl-btn" id="btn-hint"><span class="glyph">💡</span>Hinweis</button>
+      <button class="ctrl-btn" id="btn-clear"><span class="glyph">🗑</span>Leeren</button>
+    </div>
+  </section>
+
+  <!-- ============ STATISTIK ============ -->
+  <section id="screen-stats" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-nav="screen-start" aria-label="Zurück">←</button>
+      <div class="title">Statistik</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num" id="stat-solved">0</div><div class="label">Level gelöst</div></div>
+      <div class="stat-card"><div class="num" id="stat-time">0 Min.</div><div class="label">Spielzeit gesamt</div></div>
+      <div class="stat-card"><div class="num" id="stat-mistakes">0</div><div class="label">Fehlversuche gesamt</div></div>
+      <div class="stat-card"><div class="num" id="stat-hints">0</div><div class="label">Hinweise genutzt</div></div>
+    </div>
+    <h3 style="margin-bottom:10px;">Fortschritt je Schwierigkeit</h3>
+    <div id="tier-progress-list"></div>
+    <button class="btn btn-ghost btn-block" id="btn-reset-progress" style="margin-top:24px;">Fortschritt zurücksetzen</button>
+  </section>
+
+  <!-- ============ ANLEITUNG ============ -->
+  <section id="screen-tutorial" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" data-nav="screen-start" aria-label="Zurück">←</button>
+      <div class="title">Anleitung</div>
+    </div>
+    <div class="rule-card"><div class="rule-num">1</div><p><b>Ein Revier, eine Katze.</b> Jedes farbige Gebiet (Revier) braucht genau eine Katze.</p></div>
+    <div class="rule-card"><div class="rule-num">2</div><p><b>Eine Katze pro Zeile</b> und <b>eine Katze pro Spalte.</b> Wie beim klassischen Sudoku-Prinzip.</p></div>
+    <div class="rule-card"><div class="rule-num">3</div><p><b>Katzen brauchen Abstand.</b> Zwei Katzen dürfen sich nicht einmal diagonal berühren.</p></div>
+    <div class="rule-card"><div class="rule-num">4</div><p><b>Tippen schaltet weiter:</b> leer → Ausschluss-Markierung (✕) → Katze → leer. Die ✕-Markierung hilft dir, Felder gedanklich auszuschließen.</p></div>
+    <p class="tutorial-status" id="tutorial-status">Probier's gleich aus – löse das Mini-Beispiel:</p>
+    <div class="tutorial-board-wrap"><div class="board" id="tutorial-board"></div></div>
+    <button class="btn btn-primary btn-block" id="btn-tutorial-done" style="margin-top:18px;" disabled>Verstanden – los geht's!</button>
+  </section>
+
+</div>
+
+<!-- Hinweis-Banner -->
+<div class="hint-banner" id="hint-banner">
+  <p id="hint-text"></p>
+  <div class="hint-actions">
+    <button class="btn btn-secondary" id="hint-dismiss" style="flex:1;">Schließen</button>
+    <button class="btn btn-primary" id="hint-apply" style="flex:1;">Hier setzen</button>
+  </div>
+</div>
+
+<!-- Gewonnen-Modal -->
+<div class="modal-overlay" id="win-modal">
+  <div class="modal-card">
+    <svg class="paw" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="var(--moss)">
+        <ellipse cx="50" cy="62" rx="26" ry="22"/>
+        <ellipse cx="20" cy="38" rx="13" ry="16" transform="rotate(-18 20 38)"/>
+        <ellipse cx="44" cy="22" rx="12.5" ry="16"/>
+        <ellipse cx="68" cy="22" rx="12.5" ry="16"/>
+        <ellipse cx="80" cy="40" rx="12.5" ry="15.5" transform="rotate(18 80 40)"/>
+      </g>
+    </svg>
+    <h2>Revier gesichert!</h2>
+    <div class="modal-stats">
+      <div><b id="win-time">00:00</b><span>Zeit</span></div>
+      <div><b id="win-moves">0</b><span>Züge</span></div>
+      <div><b id="win-mistakes">0</b><span>Fehler</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="win-next">Nächstes Level</button>
+      <button class="btn btn-secondary" id="win-levels">Zur Level-Auswahl</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/levels-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
